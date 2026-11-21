@@ -12,6 +12,8 @@ export default function ListaLancamentos({
   carregando,
   erro,
   onTentarNovamente,
+  onEditar,
+  onExcluir,
 }) {
   if (carregando) {
     return (
@@ -44,10 +46,12 @@ export default function ListaLancamentos({
     <ul className="lista">
       {lancamentos.map((l) => (
         <li key={l._id}>
-          <CartaoLancamento
+                    <CartaoLancamento
             lancamento={l}
             nomeConta={nomeDe(contas, l.contaId)}
             nomeCategoria={nomeDe(categorias, l.categoriaId)}
+            onEditar={onEditar}
+            onExcluir={onExcluir}
           />
         </li>
       ))}

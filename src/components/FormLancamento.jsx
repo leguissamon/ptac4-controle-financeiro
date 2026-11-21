@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { apiPost } from '../api.js';
-import { reaisParaCentavos } from '../utils/formatar.js';
+import { apiPost, apiPut } from '../api.js';
+import { centavosParaReais, reaisParaCentavos } from '../utils/formatar.js';
 import { validarLancamento } from '../utils/validar.js';
 
 // Data de hoje no fuso local (toISOString usaria UTC e viraria o dia à noite).
@@ -15,13 +15,30 @@ const vazio = () => ({
   descricao: '',
 });
 
-export default function FormLancamento({ usuarioId, contas, categorias, onCriado }) {
-  const [campos, setCampos] = useState(vazio);
+// Converte um lançamento da API nos campos do formulário
+const dosCampos = (l) => ({
+  tipo: l.tipo,
+  valor: centavosParaReais(l.valor).replace('.', ','),
+  contaId: l.contaId,
+  categoriaId: l.categoriaId,
+  data: l.data,
+  descricao: l.descricao ?? '',
+});
+
+// Serve para cadastrar (edicao = null) e para editar (edicao = lançamento).
+export default function FormLancamento({
+  usuarioId,
+  contas,
+  categorias,
+  edicao,
+  onSalvo,
+  onCancelar,
+}) {
+  const [campos, setCampos] = useState(() => (edicao ? dosCampos(edicao) : vazio()));
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  // Cria um onChange para cada campo, sem repetir código
   const mudar = (nome) => (e) => {
     setCampos((atual) => ({ ...atual, [nome]: e.target.value }));
     setSucesso('');
@@ -44,13 +61,19 @@ export default function FormLancamento({ usuarioId, contas, categorias, onCriado
       return;
     }
 
-    // 2) Envia pelo helper (RF02 e RF07)
+    // 2) Envia pelo helper: PUT se está editando, POST se é novo (RF02, RF03, RF07)
     setEnviando(true);
     try {
-      const criado = await apiPost('/lancamentos', { usuarioId, ...dados });
-      onCriado(criado); // o App coloca na lista, sem GET
-      setCampos(vazio()); // limpa o formulário
-      setSucesso('Lançamento cadastrado.');
+      const salvo = edicao
+        ? await apiPut(`/lancamentos/${edicao._id}`, dados)
+        : await apiPost('/lancamentos', { usuarioId, ...dados });
+
+      onSalvo(salvo);
+
+      if (!edicao) {
+        setCampos(vazio());
+        setSucesso('Lançamento cadastrado.');
+      }
     } catch (e2) {
       setErro(e2.message); // mensagem da API (ex.: 422)
     } finally {
@@ -58,9 +81,7 @@ export default function FormLancamento({ usuarioId, contas, categorias, onCriado
     }
   }
 
-  const semBase = contas.length === 0 || categorias.length === 0;
-
-  if (semBase) {
+  if (contas.length === 0 || categorias.length === 0) {
     return (
       <p className="estado">
         Para cadastrar lançamentos, este usuário precisa de pelo menos uma conta e uma categoria
@@ -71,7 +92,7 @@ export default function FormLancamento({ usuarioId, contas, categorias, onCriado
 
   return (
     <form className="form" onSubmit={enviar} noValidate>
-      <h2 className="form__titulo">Novo lançamento</h2>
+      <h2 className="form__titulo">{edicao ? 'Editar lançamento' : 'Novo lançamento'}</h2>
 
       <div className="form__linha">
         <label>
@@ -146,9 +167,16 @@ export default function FormLancamento({ usuarioId, contas, categorias, onCriado
         </p>
       )}
 
-      <button type="submit" disabled={enviando}>
-        {enviando ? 'Salvando…' : 'Cadastrar'}
-      </button>
+      <div className="form__botoes">
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'Salvando…' : edicao ? 'Salvar alterações' : 'Cadastrar'}
+        </button>
+        {edicao && (
+          <button type="button" className="botao--secundario" onClick={onCancelar}>
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiGet } from './api.js';
+import { apiDelete, apiGet } from './api.js';
 import { filtrarLancamentos } from './utils/filtrar.js';
 import Cabecalho from './components/Cabecalho.jsx';
 import Busca from './components/Busca.jsx';
@@ -16,6 +16,8 @@ export default function App() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [tentativa, setTentativa] = useState(0);
+  const [editando, setEditando] = useState(null);
+  const [erroAcao, setErroAcao] = useState('');
 
   // 1) Ao abrir a página: carrega os usuários e escolhe o primeiro.
   useEffect(() => {
@@ -75,10 +77,43 @@ export default function App() {
     return () => controller.abort();
   }, [usuarioId, tentativa]);
 
-  // Chamado pelo formulário quando a API criou o lançamento.
-  // O novo vai para o começo da lista, sem refazer o GET (RF02).
-  function adicionarLancamento(novo) {
-    setLancamentos((atual) => [novo, ...atual]);
+  // Chamado pelo formulário quando a API salvou (POST ou PUT).
+  // Se o lançamento já existe na lista, troca ele (map); se não, entra no começo.
+  // Nos dois casos, sem refazer o GET.
+  function salvarLancamento(salvo) {
+    setLancamentos((atual) => {
+      const existe = atual.some((l) => l._id === salvo._id);
+      return existe
+        ? atual.map((l) => (l._id === salvo._id ? salvo : l))
+        : [salvo, ...atual];
+    });
+    setEditando(null);
+  }
+
+  function iniciarEdicao(lancamento) {
+    setErroAcao('');
+    setEditando(lancamento);
+    window.scrollTo({ top: 0, behavior: 'smooth' }); // o formulário fica no topo
+  }
+
+  async function excluirLancamento(lancamento) {
+    const rotulo = lancamento.descricao || 'este lançamento';
+    if (!window.confirm(`Excluir ${rotulo}?`)) return;
+
+    setErroAcao('');
+    try {
+      await apiDelete(`/lancamentos/${lancamento._id}`);
+      setLancamentos((atual) => atual.filter((l) => l._id !== lancamento._id)); // RF04
+      if (editando?._id === lancamento._id) setEditando(null);
+    } catch (e) {
+      setErroAcao(e.message);
+    }
+  }
+
+  function mudarUsuario(id) {
+    setEditando(null);
+    setErroAcao('');
+    setUsuarioId(id);
   }
 
   const visiveis = filtrarLancamentos(lancamentos, busca);
@@ -86,7 +121,7 @@ export default function App() {
 
   return (
     <>
-      <Cabecalho usuarios={usuarios} usuarioId={usuarioId} onMudarUsuario={setUsuarioId} />
+      <Cabecalho usuarios={usuarios} usuarioId={usuarioId} onMudarUsuario={mudarUsuario} />
 
       <main>
         {semUsuarios ? (
@@ -97,14 +132,21 @@ export default function App() {
           <>
             {usuarioId && !carregando && !erro && (
               <FormLancamento
-                key={usuarioId}
+                key={`${usuarioId}-${editando?._id ?? 'novo'}`}
                 usuarioId={usuarioId}
                 contas={contas}
                 categorias={categorias}
-                onCriado={adicionarLancamento}
+                edicao={editando}
+                onSalvo={salvarLancamento}
+                onCancelar={() => setEditando(null)}
               />
             )}
             <Busca valor={busca} onChange={setBusca} />
+            {erroAcao && (
+              <p className="form__erro" role="alert">
+                {erroAcao}
+              </p>
+            )}
             <ListaLancamentos
               lancamentos={visiveis}
               total={lancamentos.length}
@@ -114,6 +156,8 @@ export default function App() {
               carregando={carregando}
               erro={erro}
               onTentarNovamente={() => setTentativa((n) => n + 1)}
+              onEditar={iniciarEdicao}
+              onExcluir={excluirLancamento}
             />
           </>
         )}
