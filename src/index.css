@@ -198,3 +198,30 @@ button {
   color: var(--cor-receita);
   font-size: 0.875rem;
 }
+.cartao__acoes {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.cartao__acoes button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+}
+
+.botao--perigo {
+  background: transparent;
+  color: var(--cor-despesa);
+  border: 1px solid var(--cor-despesa);
+}
+
+.form__botoes {
+  display: flex;
+  gap: 0.5rem;
+}
