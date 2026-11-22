@@ -33,19 +33,20 @@ async function request(caminho, { method = 'GET', body, signal } = {}) {
   } catch (erro) {
     // O AbortError precisa passar intacto: quem chamou decide ignorá-lo.
     if (erro.name === 'AbortError') throw erro;
-    throw new Error('Não foi possível conectar à API. Confira se o servidor está rodando.');
+          throw new Error('Não foi possível conectar à API. Confira se o servidor está rodando.', {
+      cause: erro,
+    });
   }
 
   // DELETE costuma responder 204, sem corpo.
   if (response.status === 204) return null;
 
-  let corpo = null;
+    let corpo;
   try {
     corpo = await response.json();
   } catch {
-    corpo = null;
+    corpo = null; // resposta sem JSON (ex.: erro do servidor em texto)
   }
-
   if (!response.ok) {
     const mensagem =
       corpo?.message ||
