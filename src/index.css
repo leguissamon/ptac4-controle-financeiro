@@ -1,12 +1,16 @@
+/* ---------- Tema ---------- */
 :root {
-  --cor-fundo: #f4f5f7;
-  --cor-cartao: #ffffff;
-  --cor-texto: #1d2433;
-  --cor-suave: #667085;
-  --cor-borda: #dde1e8;
-  --cor-receita: #0b8a5f;
-  --cor-despesa: #c93a4b;
-  --cor-destaque: #2f4bd8;
+  --fundo: #eef1f4;
+  --superficie: #ffffff;
+  --tinta: #14202b;
+  --suave: #5c6b79;
+  --borda: #d6dde4;
+  --destaque: #0f5c4d;
+  --destaque-escuro: #0b4539;
+  --receita: #0b7a4f;
+  --despesa: #b3372f;
+  --raio: 12px;
+  --sombra: 0 1px 2px rgba(20, 32, 43, 0.06), 0 4px 12px rgba(20, 32, 43, 0.04);
 }
 
 * {
@@ -15,22 +19,24 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  background: var(--fundo);
+  color: var(--tinta);
 }
 
 #root {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem 1rem 3rem;
 }
 
 :focus-visible {
-  outline: 2px solid var(--cor-destaque);
+  outline: 3px solid #f2b134;
   outline-offset: 2px;
 }
 
+/* ---------- Cabeçalho ---------- */
 .cabecalho {
   display: flex;
   flex-wrap: wrap;
@@ -38,123 +44,112 @@ body {
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--tinta);
+  color: #fff;
+  border-radius: var(--raio);
 }
 
 .cabecalho h1 {
   margin: 0;
   font-size: 1.5rem;
+  letter-spacing: -0.01em;
 }
 
-.cabecalho__usuario,
+.cabecalho__usuario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.cabecalho__usuario select {
+  min-width: 160px;
+}
+
+/* ---------- Campos ---------- */
+select,
+input {
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tinta);
+}
+
+input::placeholder {
+  color: #93a0ac;
+}
+
 .busca {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.875rem;
-  color: var(--cor-suave);
-}
-
-.busca {
   margin-bottom: 1rem;
-}
-
-select,
-input {
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--cor-borda);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--cor-texto);
+  font-size: 0.875rem;
+  color: var(--suave);
 }
 
 .busca input {
   width: 100%;
 }
 
+/* ---------- Botões ---------- */
 button {
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0.5rem 0.875rem;
-  border: 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: var(--cor-destaque);
+  background: var(--destaque);
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--destaque-escuro);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botao--secundario {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--borda);
+}
+
+.botao--secundario:hover:not(:disabled) {
+  background: var(--fundo);
+}
+
+.botao--perigo {
+  background: transparent;
+  color: var(--despesa);
+  border-color: var(--despesa);
+}
+
+.botao--perigo:hover:not(:disabled) {
+  background: var(--despesa);
   color: #fff;
 }
 
-.lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.cartao {
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  border-left-width: 4px;
-  border-radius: 10px;
-  padding: 0.875rem 1rem;
-}
-
-.cartao--receita {
-  border-left-color: var(--cor-receita);
-}
-
-.cartao--despesa {
-  border-left-color: var(--cor-despesa);
-}
-
-.cartao__topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.cartao__titulo {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.cartao__valor--receita {
-  color: var(--cor-receita);
-}
-
-.cartao__valor--despesa {
-  color: var(--cor-despesa);
-}
-
-.cartao__detalhes {
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--cor-suave);
-}
-
-.estado {
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--cor-suave);
-  background: var(--cor-cartao);
-  border: 1px dashed var(--cor-borda);
-  border-radius: 10px;
-}
-
-.estado--erro {
-  color: var(--cor-despesa);
-  border-color: var(--cor-despesa);
-}
+/* ---------- Formulário ---------- */
 .form {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  background: var(--cor-cartao);
-  border: 1px solid var(--cor-borda);
-  border-radius: 10px;
-  padding: 1rem;
   margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
 }
 
 .form__titulo {
@@ -165,11 +160,11 @@ button {
 .form label {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
   flex: 1;
+  gap: 0.25rem;
   min-width: 140px;
   font-size: 0.875rem;
-  color: var(--cor-suave);
+  color: var(--suave);
 }
 
 .form__linha {
@@ -178,26 +173,85 @@ button {
   gap: 0.75rem;
 }
 
-.form button {
-  align-self: flex-start;
-}
-
-.form button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.form__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .form__erro {
   margin: 0;
-  color: var(--cor-despesa);
   font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--despesa);
 }
 
 .form__sucesso {
   margin: 0;
-  color: var(--cor-receita);
   font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--receita);
 }
+
+/* ---------- Lista e cartões ---------- */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartao {
+  padding: 0.875rem 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-left-width: 5px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.cartao--receita {
+  border-left-color: var(--receita);
+}
+
+.cartao--despesa {
+  border-left-color: var(--despesa);
+}
+
+.cartao__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cartao__titulo {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.cartao__valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cartao__valor--receita {
+  color: var(--receita);
+}
+
+.cartao__valor--despesa {
+  color: var(--despesa);
+}
+
+.cartao__detalhes {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--suave);
+}
+
 .cartao__acoes {
   display: flex;
   gap: 0.5rem;
@@ -205,23 +259,45 @@ button {
 }
 
 .cartao__acoes button {
-  padding: 0.25rem 0.75rem;
+  padding: 0.3rem 0.75rem;
   font-size: 0.875rem;
 }
 
-.botao--secundario {
-  background: transparent;
-  color: var(--cor-texto);
-  border: 1px solid var(--cor-borda);
+/* ---------- Carregando, erro e vazio ---------- */
+.estado {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--suave);
+  background: var(--superficie);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
 }
 
-.botao--perigo {
-  background: transparent;
-  color: var(--cor-despesa);
-  border: 1px solid var(--cor-despesa);
+.estado--erro {
+  color: var(--despesa);
+  border-color: var(--despesa);
 }
 
-.form__botoes {
-  display: flex;
-  gap: 0.5rem;
+.estado--erro button {
+  margin-top: 0.5rem;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 480px) {
+  .cabecalho {
+    padding: 1rem;
+  }
+
+  .cartao__topo {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
+/* ---------- Respeita quem desliga animações ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
