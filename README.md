@@ -5,7 +5,7 @@
 Front-end em React para uma API de controle financeiro pessoal. O usuário cadastra, lista, edita,
 exclui e busca **lançamentos** (receitas e despesas), acompanhando para onde o dinheiro está indo.
 
-- **Autor:** Kauã Leguissamon
+- **Autores:** Kauã Leguissamon, Raul Babeto e João Gabriel.
 - **Disciplina:** PTAC4 — IFMS
 - **Tema:** controle financeiro pessoal (mesmo tema da API do PTAS3)
 - **Opção de API:** **A** — API Express do meu trabalho do PTAS3 (MongoDB, arquitetura MVC), com a
